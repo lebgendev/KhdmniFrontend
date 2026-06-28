@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground } from "react-native"
+import { useRouter } from "expo-router";
 import loginBG from '../../assets/bgs/loginBG.png'
+import * as SecureStore from 'expo-secure-store';
 
 
 
 
 const Login = () => {
+
+    const router = useRouter();
 
     let [email, setEmail] = useState("");
     let [password, setPassword] = useState("");
@@ -22,6 +26,7 @@ const Login = () => {
             } else {
                 const t = await loginResponse.text();
                 await SecureStore.setItemAsync("user_access_token", t);
+                router.replace("/(app)/Home");
             }
 
         } catch(e) {
@@ -35,11 +40,11 @@ const Login = () => {
             <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
 
                 <View style={styles.innerContainer}>
-                    <TextInput style={styles.input} placeholder="something@mail.com"
+                    <TextInput style={styles.input} placeholder="Something@mail.com"
                     value={email} placeholderTextColor="#979797"
                     onChangeText={(value) => setEmail(value)}/>
 
-                    <TextInput style={styles.input} placeholder="something@mail.com"
+                    <TextInput style={styles.input} placeholder="Password"
                     value={password} placeholderTextColor="#979797"
                     secureTextEntry={true}
                     autoCapitalize="none"

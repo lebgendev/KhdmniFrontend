@@ -1,0 +1,129 @@
+import { useState } from "react";
+import { useRouter } from "expo-router";
+import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground } from "react-native"
+import loginBG from '../../assets/bgs/loginBG.png'
+import * as SecureStore from 'expo-secure-store';
+
+
+
+const Register = () => {
+
+    let [info, setInfo] = useState({
+        email: "",
+        password: "",
+        username: "",
+        role: "Candidate",
+        birth_day: 1,
+        birth_month: 1,
+        birth_year: 1970
+    });
+
+    const router = useRouter();
+
+    const register = async () => {
+        if(email.length === 0 || password.length === 0 || username.length === 0) return;
+        try{
+            const registerResponse = await fetch("http://localhost:5432/user/register", {
+                method: "POST",
+                body: JSON.stringify({email: email, password: password, username: username})
+            });
+            if(!registerResponse.ok){
+                //some error display
+            } else {
+                router.replace("/(auth)/Login");
+            }
+
+        } catch(e) {
+            //error display
+        }
+        
+    }
+
+    return(
+        <View style={styles.container}>
+            <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
+
+                <View style={styles.innerContainer}>
+                    <TextInput style={styles.input} placeholder="Something@mail.com"
+                    value={info.email} placeholderTextColor="#979797"
+                    onChangeText={(value) => setInfo({...info, email: value})}/>
+
+                    <TextInput style={styles.input} placeholder="Guest"
+                    value={info.username} placeholderTextColor="#979797"
+                    onChangeText={(value) => setInfo({...info, username: value})}/>
+
+                    <TextInput style={styles.input} placeholder="Password"
+                    value={info.password} placeholderTextColor="#979797"
+                    secureTextEntry={true}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    textContentType="password"
+                    onChangeText={(value) => setInfo({...info, password: value})}/>
+
+                    <Pressable onPress={login} style={styles.registerButton}>
+                        <Text style={{color: "#000000"}}>Login</Text>
+                    </Pressable>
+
+                </View>
+            </ImageBackground>
+        </View>
+    )
+}
+
+const {height: windowHeight, width: windowWidth} = Dimensions.get("window");
+
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#ffffff"
+    },
+    innerContainer: {
+        width: windowWidth,
+        height: windowHeight*0.3,
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexDirection: "column"
+    },
+
+    input: {
+        width: "70%",
+        height: "27%",
+        backgroundColor: "#ffffff",
+        padding: 5,
+        margin: 10,
+        borderColor: "#000000",
+        borderRadius: 4,
+        borderStyle: "solid",
+        borderWidth: 1,
+        color: "#000000",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: 5
+    },
+
+    registerButton: {
+        width: "30%",
+        height: "27%",
+        backgroundColor: "#ffffff",
+        padding: 5,
+        margin: 10,
+        borderColor: "#000000",
+        borderRadius: 20,
+        borderStyle: "solid",
+        borderWidth: 1,
+        justifyContent: "center",
+        alignItems: "center"
+    },
+    bg: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center"
+    }
+
+});
+
+
+export default Register
