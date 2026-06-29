@@ -13,20 +13,23 @@ const Login = () => {
 
     let [email, setEmail] = useState("");
     let [password, setPassword] = useState("");
+    let [error, setError] = useState(false);
+    let [errorMessage, setErrorMessage] = useState("");
 
     const login = async () => {
         if(email.length === 0 || password.length === 0) return;
         try{
-            const loginResponse = await fetch("http://localhost:5432/user/login", {
+            const loginResponse = await fetch("http://192.168.100.10:5432/user/login", {
                 method: "POST",
                 body: JSON.stringify({email: email, password: password})
             });
             if(!loginResponse.ok){
                 //some error display
             } else {
-                const t = await loginResponse.text();
-                await SecureStore.setItemAsync("user_access_token", t);
-                router.replace("/(app)/Home");
+                const t = await loginResponse.json();
+                await SecureStore.setItemAsync("user_refresh_token", t.refreshToken);
+                await SecureStore.setItemAsync("user_access_token", t.accessToken);
+                router.replace("/(app)/");
             }
 
         } catch(e) {

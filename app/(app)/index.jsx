@@ -1,6 +1,5 @@
 import { StyleSheet, View, Text, SafeAreaView, Dimensions} from "react-native";
 import { Link } from "expo-router";
-import Navigator from "./Navigator";
 
 
 const Home = () => {
@@ -9,7 +8,6 @@ const Home = () => {
         <SafeAreaView style={styles.container}>
             <Text style={styles.text}>Heloooo</Text>
         </SafeAreaView>
-        <Navigator/>
       </>
     );
 }

@@ -1,11 +1,14 @@
-import { Stack } from "expo-router";
+import { Slot, Stack } from "expo-router";
 
 
 
 let layout = () => {
 
     return(
-        <Stack screenOptions={{headerShown: false}}/>
+        <>
+            <Stack screenOptions={{headerShown: false}}/>
+            <Slot/>
+        </>
     )
 }
 

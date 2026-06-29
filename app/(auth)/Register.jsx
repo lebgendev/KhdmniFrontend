@@ -12,7 +12,7 @@ const Register = () => {
         email: "",
         password: "",
         username: "",
-        role: "Candidate",
+        role: "candidate",
         birth_day: 1,
         birth_month: 1,
         birth_year: 1970
@@ -23,14 +23,17 @@ const Register = () => {
     const register = async () => {
         if(email.length === 0 || password.length === 0 || username.length === 0) return;
         try{
-            const registerResponse = await fetch("http://localhost:5432/user/register", {
+            const registerResponse = await fetch("http://192.168.100.10:5432/user/register", {
                 method: "POST",
                 body: JSON.stringify({email: email, password: password, username: username})
             });
             if(!registerResponse.ok){
                 //some error display
             } else {
-                router.replace("/(auth)/Login");
+                const t = await registerResponse.json();
+                await SecureStore.setItemAsync("user_refresh_token", t.refreshToken);
+                await SecureStore.setItemAsync("user_access_token", t.accessToken);
+                router.replace("/(app)/");
             }
 
         } catch(e) {
@@ -61,7 +64,7 @@ const Register = () => {
                     onChangeText={(value) => setInfo({...info, password: value})}/>
 
                     <Pressable onPress={login} style={styles.registerButton}>
-                        <Text style={{color: "#000000"}}>Login</Text>
+                        <Text style={{color: "#000000"}}>Register</Text>
                     </Pressable>
 
                 </View>
