@@ -3,12 +3,13 @@ import { Link } from "expo-router";
 
 
 const Home = () => {
+
+    
+
     return(
-      <>
         <SafeAreaView style={styles.container}>
             <Text style={styles.text}>Heloooo</Text>
         </SafeAreaView>
-      </>
     );
 }
 

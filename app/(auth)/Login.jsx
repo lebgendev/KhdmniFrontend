@@ -3,6 +3,7 @@ import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackgrou
 import { useRouter } from "expo-router";
 import loginBG from '../../assets/bgs/loginBG.png'
 import * as SecureStore from 'expo-secure-store';
+import Error from './Error'
 
 
 
@@ -24,7 +25,8 @@ const Login = () => {
                 body: JSON.stringify({email: email, password: password})
             });
             if(!loginResponse.ok){
-                //some error display
+                setError(true);
+                setErrorMessage(loginResponse.text());
             } else {
                 const t = await loginResponse.json();
                 await SecureStore.setItemAsync("user_refresh_token", t.refreshToken);
@@ -33,13 +35,15 @@ const Login = () => {
             }
 
         } catch(e) {
-            //error display
+            setError(true);
+            setErrorMessage(loginResponse.text());
         }
         
     }
 
     return(
         <View style={styles.container}>
+            {error && <Error error={errorMessage}/>}
             <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
 
                 <View style={styles.innerContainer}>

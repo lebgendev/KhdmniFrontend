@@ -12,7 +12,7 @@ import Animated, { useSharedValue, useAnimatedStyle,
 const Error = (props) => {
 
     const opacity = useSharedValue(0);
-    const translateY = useSharedValue(-40);
+    const translateY = useSharedValue(-50);
 
     useEffect(() => {
     opacity.value = withSequence(
@@ -21,10 +21,10 @@ const Error = (props) => {
     );
 
     translateY.value = withSequence(
-      withTiming(0, { duration: 500 }), 
+      withTiming(20, { duration: 500 }), 
       withDelay(1000, withTiming(-50, { duration: 500 })) 
     );
-  }, []);
+  });
 
     const animatedStyle = useAnimatedStyle(() => {
         return {
@@ -52,7 +52,10 @@ const styles = StyleSheet.create({
         height: 50,
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: "#d62a2a"
+        backgroundColor: "#d62a2a",
+        borderColor: "#000000",
+        borderStyle: "solid",
+        borderWidth: 1
     },
     text: {
         fontSize: 20,

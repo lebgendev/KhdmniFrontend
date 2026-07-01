@@ -7,7 +7,6 @@ let layout = () => {
     return(
         <>
             <Stack screenOptions={{headerShown: false}}/>
-            <Slot/>
         </>
     )
 }

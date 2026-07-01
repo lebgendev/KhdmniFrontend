@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground } from "react-native"
 import loginBG from '../../assets/bgs/loginBG.png'
 import * as SecureStore from 'expo-secure-store';
+import Error from "./Error";
 
 
 
@@ -17,6 +18,8 @@ const Register = () => {
         birth_month: 1,
         birth_year: 1970
     });
+    let [error, setError] = useState(false);
+    let [errorMessage, setErrorMessage] = useState("");
 
     const router = useRouter();
 
@@ -25,10 +28,11 @@ const Register = () => {
         try{
             const registerResponse = await fetch("http://192.168.100.10:5432/user/register", {
                 method: "POST",
-                body: JSON.stringify({email: email, password: password, username: username})
+                body: JSON.stringify(info)
             });
             if(!registerResponse.ok){
-                //some error display
+                setError(true);
+                setErrorMessage(registerResponse.text());
             } else {
                 const t = await registerResponse.json();
                 await SecureStore.setItemAsync("user_refresh_token", t.refreshToken);
@@ -37,13 +41,15 @@ const Register = () => {
             }
 
         } catch(e) {
-            //error display
+            setError(true);
+            setErrorMessage("Connection Timeout");
         }
         
     }
 
     return(
         <View style={styles.container}>
+            {error && <Error error={errorMessage}/>}
             <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
 
                 <View style={styles.innerContainer}>
