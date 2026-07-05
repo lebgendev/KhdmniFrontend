@@ -26,7 +26,7 @@ const Login = () => {
             });
             if(!loginResponse.ok){
                 setError(true);
-                setErrorMessage(loginResponse.text());
+                setErrorMessage(await loginResponse.text());
             } else {
                 const t = await loginResponse.json();
                 await SecureStore.setItemAsync("user_refresh_token", t.refreshToken);

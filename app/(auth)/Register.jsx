@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground } from "react-native"
+import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground, ScrollView } from "react-native"
 import loginBG from '../../assets/bgs/loginBG.png'
 import * as SecureStore from 'expo-secure-store';
 import Error from "./Error";
@@ -32,7 +32,7 @@ const Register = () => {
             });
             if(!registerResponse.ok){
                 setError(true);
-                setErrorMessage(registerResponse.text());
+                setErrorMessage(await registerResponse.text());
             } else {
                 const t = await registerResponse.json();
                 await SecureStore.setItemAsync("user_refresh_token", t.refreshToken);
@@ -48,7 +48,7 @@ const Register = () => {
     }
 
     return(
-        <View style={styles.container}>
+        <ScrollView style={styles.container}>
             {error && <Error error={errorMessage}/>}
             <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
 
@@ -69,13 +69,25 @@ const Register = () => {
                     textContentType="password"
                     onChangeText={(value) => setInfo({...info, password: value})}/>
 
-                    <Pressable onPress={login} style={styles.registerButton}>
+                    <View style={styles.cont}>
+                        <Pressable onPress={login} style={styles.btn}>
+                            <Text style={{color: "#000000"}}>Candidate</Text>
+                        </Pressable>
+                        <Pressable onPress={login} style={styles.btn}>
+                            <Text style={{color: "#000000"}}>Employer</Text>
+                        </Pressable>
+                        <Pressable onPress={login} style={styles.btn}>
+                            <Text style={{color: "#000000"}}>Company</Text>
+                        </Pressable>
+                    </View>
+
+                    <Pressable onPress={login} style={styles.btn}>
                         <Text style={{color: "#000000"}}>Register</Text>
                     </Pressable>
 
                 </View>
             </ImageBackground>
-        </View>
+        </ScrollView>
     )
 }
 
@@ -91,15 +103,16 @@ const styles = StyleSheet.create({
     },
     innerContainer: {
         width: windowWidth,
-        height: windowHeight*0.3,
+        minHeight: windowHeight*0.5,
         justifyContent: "space-between",
         alignItems: "center",
-        flexDirection: "column"
+        flexDirection: "column",
+        marginVertical: 20
     },
 
     input: {
         width: "70%",
-        height: "27%",
+        height: windowHeight*0.1,
         backgroundColor: "#ffffff",
         padding: 5,
         margin: 10,
@@ -113,9 +126,17 @@ const styles = StyleSheet.create({
         padding: 5
     },
 
-    registerButton: {
-        width: "30%",
-        height: "27%",
+    cont: {
+        width: "70%",
+        height: windowHeight*0.1,
+        padding: 5,
+        justifyContent: "space-around",
+        alignItems: "center"
+    },
+
+    btn: {
+        width: windowWidth*0.3,
+        height: windowHeight*0.1,
         backgroundColor: "#ffffff",
         padding: 5,
         margin: 10,
