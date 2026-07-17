@@ -8,6 +8,8 @@ const Loading = () => {
 
     const router = useRouter();
 
+    console.log("in index right now");
+
     useEffect(() => {
             let isMounted = true;
             const checkExistence = async () => {

@@ -4,7 +4,7 @@ import { View, Text, StyleSheet } from "react-native"
 import { useEffect } from "react";
 
 import Animated, { useSharedValue, useAnimatedStyle,
-    withTiming, withDelay, withSequence
+    withTiming, withDelay, withSequence, cancelAnimation
  } from "react-native-reanimated";
 
 
@@ -15,16 +15,23 @@ const Error = (props) => {
     const translateY = useSharedValue(-50);
 
     useEffect(() => {
-    opacity.value = withSequence(
-      withTiming(1, { duration: 500 }), 
-      withDelay(1000, withTiming(0, { duration: 500 })) 
-    );
 
-    translateY.value = withSequence(
-      withTiming(20, { duration: 500 }), 
-      withDelay(1000, withTiming(-50, { duration: 500 })) 
-    );
-  });
+        if (!props.error) return;
+        if(props.error.message.length === 0) return;
+
+        cancelAnimation(opacity);
+        cancelAnimation(translateY);
+
+        opacity.value = withSequence(
+        withTiming(1, { duration: 500 }), 
+        withDelay(1000, withTiming(0, { duration: 500 })) 
+        );
+
+        translateY.value = withSequence(
+        withTiming(50, { duration: 500 }), 
+        withDelay(1000, withTiming(-50, { duration: 500 })) 
+        );
+    }, [props.error]);
 
     const animatedStyle = useAnimatedStyle(() => {
         return {
@@ -36,7 +43,7 @@ const Error = (props) => {
 
     return (
         <Animated.View style={[styles.container, animatedStyle]}>
-            <Text style={styles.text}>{props.error}</Text>
+            <Text style={styles.text}>{props.error.message}</Text>
         </Animated.View>
     )
 }
@@ -48,7 +55,7 @@ const styles = StyleSheet.create({
         position: "absolute",
         top: 0,
         alignSelf: "center",
-        width: "60%",
+        width: "80%",
         height: 50,
         justifyContent: "center",
         alignItems: "center",
@@ -61,9 +68,8 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontWeight: "bold",
         color: "#ffffff",
-        textAnchor: "middle",
-        strokeWidth: 2,
-        stroke: "#000000"
+        textAlign: "center", 
+        width: "100%"        
     }
 });
 

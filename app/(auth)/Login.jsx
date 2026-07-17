@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground } from "react-native"
-import { useRouter } from "expo-router";
+import { useRouter, Link } from "expo-router";
 import loginBG from '../../assets/bgs/loginBG.png'
 import * as SecureStore from 'expo-secure-store';
-import Error from './Error'
+import Error from '../Error'
 
 
 
@@ -14,38 +14,52 @@ const Login = () => {
 
     let [email, setEmail] = useState("");
     let [password, setPassword] = useState("");
-    let [error, setError] = useState(false);
-    let [errorMessage, setErrorMessage] = useState("");
+    let [errorMessage, setErrorMessage] = useState({message: ""});
+
+    const validateEmail = (email) => {
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        return emailRegex.test(email);
+    };
 
     const login = async () => {
-        if(email.length === 0 || password.length === 0) return;
+        if(email.length === 0 || password.length === 0){
+            setErrorMessage({message: "Every box should be filled!"});
+            return;
+        }
+
+        if(!validateEmail(email)){
+            setErrorMessage({ message: "Email is invalid!"});
+            return;
+        }
         try{
             const loginResponse = await fetch("http://192.168.100.10:5432/user/login", {
                 method: "POST",
+                headers: {
+                   'Content-Type': 'application/json', 
+                },
                 body: JSON.stringify({email: email, password: password})
             });
             if(!loginResponse.ok){
-                setError(true);
-                setErrorMessage(await loginResponse.text());
+                setErrorMessage({message: await loginResponse.text()});
             } else {
                 const t = await loginResponse.json();
                 await SecureStore.setItemAsync("user_refresh_token", t.refreshToken);
                 await SecureStore.setItemAsync("user_access_token", t.accessToken);
+                console.log(t.accessToken, t.refreshToken);
                 router.replace("/(app)/");
             }
 
         } catch(e) {
-            setError(true);
-            setErrorMessage(loginResponse.text());
+            setErrorMessage({message: "Something went wrong"});
         }
         
     }
 
     return(
         <View style={styles.container}>
-            {error && <Error error={errorMessage}/>}
+            
             <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
-
+                <Error error={errorMessage}/>
                 <View style={styles.innerContainer}>
                     <TextInput style={styles.input} placeholder="Something@mail.com"
                     value={email} placeholderTextColor="#979797"
@@ -62,6 +76,11 @@ const Login = () => {
                     <Pressable onPress={login} style={styles.loginButton}>
                         <Text style={{color: "#000000"}}>Login</Text>
                     </Pressable>
+
+                    <View style={{flexDirection: "row"}}>
+                        <Text>Don't have an account?</Text>
+                        <Link style={{color: "#5b0097", marginLeft: 5}} href="/(auth)/Register">Register</Link>
+                    </View>
 
                 </View>
             </ImageBackground>
