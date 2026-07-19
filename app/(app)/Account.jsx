@@ -29,7 +29,7 @@ const Account = () => {
                     if(userAccessToken){
                         console.log("HIIIIIIIIIIII");
                         const res = await fetch("http://192.168.100.10:5432/user/getProfile", {
-                            method: "POST",
+                            method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userAccessToken}`
                             }
@@ -52,7 +52,7 @@ const Account = () => {
                     const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
                     if(userRefreshToken){
                         const res = await fetch("http://192.168.100.10:5432/user/getProfile", {
-                            method: "POST",
+                            method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userRefreshToken}`
                             }
