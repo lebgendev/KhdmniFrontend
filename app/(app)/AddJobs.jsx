@@ -1,22 +1,23 @@
-import { StyleSheet, View, Text, Dimensions, FlatList} from "react-native";
+import { StyleSheet, View, Text, Dimensions, FlatList, Pressable} from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { useState, useEffect, use } from "react";
 import * as SecureStore from "expo-secure-store"
 import JobCard from "./JobCard";
+import AddJobMenu from "./addJobMenu";
+import Error from "../Error";
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 
 const AddJobs = () => {
 
+    let [errorMessage, setErrorMessage] = useState({message: ""});
 
-    let [jobs, setJobs] = useState([{title: "helo", description: "qfqfbçfqf"}, {title: "qfiuf", description: "qfiyufyqbfqfbfqyz"},
-        {title: "helo", description: "qfqfbçfqf"}, {title: "qfiuf", description: "qfiyufyqbfqfbfqyz"},
-        {title: "helo", description: "qfqfbçfqf"}, {title: "qfiuf", description: "qfiyufyqbfqfbfqyz"},
-        {title: "helo", description: "qfqfbçfqf"}, {title: "qfiuf", description: "qfiyufyqbfqfbfqyz"},
-        {title: "helo", description: "qfqfbçfqf"}, {title: "qfiuf", description: "qfiyufyqbfqfbfqyz"}
-    ]);
+
+    let [jobs, setJobs] = useState([]);
+
+    let [add, setAdd] = useState(false);
 
     const router = useRouter();
 
@@ -92,13 +93,28 @@ const AddJobs = () => {
             
         }, []);
 
+
+        const header = () => (
+            <View style={{width: windowWidth, height: windowHeight*0.2, justifyContent: "center", alignItems: "center"}}>
+                <Text style={[styles.defaultText, {fontSize: 25, fontWeight: "bold"}]}>Posted Jobs</Text>
+            </View>
+        )
+    
+
     
 
     return(
         <SafeAreaProvider>
             <SafeAreaView style={styles.container}>
-                <FlatList data={jobs} renderItem={({item}) => <JobCard title={item.title} description={item.description} />} 
-                keyExtractor={(item, index) => index.toString()} />
+                <Error error={errorMessage}></Error>
+                
+                <FlatList contentContainerStyle={styles.list} data={jobs} renderItem={({item, index}) => <JobCard title={item.title} description={item.description} index={index} />} 
+                keyExtractor={(item, index) => index.toString()} ListHeaderComponent={header}/>
+                
+                <Pressable onPress={() => setAdd(true)} style={[{justifyContent: "center", alignItems: "center"}, styles.addButton]}>
+                    <Text>add</Text>
+                </Pressable>
+                {add && <AddJobMenu cancel={() => setAdd(false)} setErrorMessage={(error) => setErrorMessage(error)} setJobs={(object) => setJobs([...jobs, object])}/>}
             </SafeAreaView>
         </SafeAreaProvider>
     );
@@ -119,7 +135,27 @@ const styles = StyleSheet.create({
     },
     container: {
         backgroundColor: "#ffffff",
-        flex: 1
+        flex: 1,
+        paddingBottom: 60
+    },
+    list: {
+        justifyContent: "center",
+        alignItems: "center"
+    },
+    addButton: {
+        position: "absolute",
+        bottom: 0,
+        right: 0,
+        marginBottom: 110,
+        marginRight: 20,
+        backgroundColor: '#ffffff',
+        width: windowWidth*0.2,
+        aspectRatio: 1,
+        borderWidth: 1,
+        borderColor: "#000000",
+        justifyContent: "center",
+        alignItems: "center",
+        borderRadius: windowWidth*0.1
     }
 
 });

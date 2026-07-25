@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text, Dimensions, ScrollView, Image} from "react-native";
+import { StyleSheet, View, Text, Dimensions, ScrollView, Image, Pressable} from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { useState, useEffect } from "react";
@@ -90,6 +90,15 @@ const Account = () => {
             
         }, []);
 
+
+        const logout = async () => {
+            await Promise.all([
+                SecureStore.deleteItemAsync("user_access_token"),
+                SecureStore.deleteItemAsync("user_refresh_token")
+            ]);
+            router.replace("/(auth)/Login");
+        }
+
     
 
     return(
@@ -109,6 +118,17 @@ const Account = () => {
                         <View style={[styles.bio, {minHeight: windowHeight*0.1, justifyContent: "center"}]}>  
                             <Text style={styles.defaultText}>{profileInfo.email}</Text>
                         </View>
+                    </View>
+                    <View style={styles.dangerZone}>
+                        <Text style={[styles.defaultText, {width: "100%", padding: 20, textAlign: "left", fontSize: 22, fontWeight: "bold",
+                            color: "#cf3a3a"
+                        }]}>Danger Zone</Text>
+
+                        <Pressable onPress={logout}>
+                            <Text style={[styles.defaultText, {width: "100%", padding: 5, paddingLeft: 20, textAlign: "left", fontSize: 19, fontWeight: "bold",
+                            color: "#cf3a3a"
+                        }]}>Log out</Text>
+                        </Pressable>
                     </View>
                 </ScrollView>
             </SafeAreaView>
@@ -173,6 +193,17 @@ const styles = StyleSheet.create({
         backgroundColor: "#f0efef",
         borderRadius: 20,
         padding: 20
+    },
+    dangerZone: {
+        width: windowWidth*0.9,
+        height: windowHeight* 0.3,
+        backgroundColor: "rgb(255, 164, 164)",
+        borderWidth: 2,
+        borderStyle: "dashed",
+        borderColor: "#ce0000",
+        borderRadius: 10,
+        marginBottom: 20,
+        marginTop: 200
     }
 });
 

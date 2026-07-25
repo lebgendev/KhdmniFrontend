@@ -50,6 +50,7 @@ const Login = () => {
             }
 
         } catch(e) {
+            console.log(e);
             setErrorMessage({message: "Something went wrong"});
         }
         
