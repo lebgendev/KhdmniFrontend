@@ -6,12 +6,22 @@ import * as SecureStore from "expo-secure-store"
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
+const defaultPFP = "https://t3.ftcdn.net/jpg/00/64/67/80/360_F_64678017_zUpiZFjj04cnLri7oADnyMH0XBYyQghG.jpg";
 
 const Account = () => {
 
+    const checkPhotoExists = async (link) => {
+        try {
+            const res = await fetch(link, {method: "HEAD"});
+            return res.ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
 
     let [profileInfo, setProfileInfo] = useState({
-        image: "https://t3.ftcdn.net/jpg/00/64/67/80/360_F_64678017_zUpiZFjj04cnLri7oADnyMH0XBYyQghG.jpg",
+        image: defaultPFP,
         username: "",
         bio: "",
         email: ""
@@ -37,7 +47,11 @@ const Account = () => {
                         if(res.ok) {
                             const user = await res.json();
                             await SecureStore.setItemAsync("user_access_token", user.accessToken);
-                            setProfileInfo({...profileInfo, ...user.data});
+                            if(await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`)){
+                                setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`});
+                            } else {
+                                setProfileInfo({...profileInfo, ...user.data});
+                            }
                             return;
                         }  else {
                             console.log("HE AINT OK");
@@ -60,7 +74,11 @@ const Account = () => {
                         if(res.ok) {
                             const user = await res.json();
                             await SecureStore.setItemAsync("user_access_token", user.accessToken);
-                            setProfileInfo({...profileInfo, ...user.data});
+                            if(await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`)){
+                                setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`});
+                            } else {
+                                setProfileInfo({...profileInfo, ...user.data});
+                            }
                             return;
                         } else {
                             console.log("invalid refresh token");

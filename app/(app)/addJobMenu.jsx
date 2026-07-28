@@ -170,7 +170,6 @@ const styles = StyleSheet.create({
         zIndex: 1000
     }, 
     inner: {
-        flex: 1,
         padding: 50,
         minHeight: windowHeight*1,
         alignItems: "center"
@@ -188,7 +187,8 @@ const styles = StyleSheet.create({
         borderColor: "#000000",
         borderWidth: 1,
         padding: 10,
-        borderRadius: 10
+        borderRadius: 10,
+        marginBottom: 120
     }
 });
 

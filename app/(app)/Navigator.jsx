@@ -10,6 +10,7 @@ import connectIcon from "../../assets/icons/connectIcon.png"
 import searchIcon from "../../assets/icons/searchIcon.png"
 import addIcon from "../../assets/icons/addIcon.png"
 import manageIcon from "../../assets/icons/manageIcon.png"
+import settingsIcon from "../../assets/icons/settingsIcon.png"
 
 
 
@@ -123,6 +124,11 @@ const Navigator = () => {
                     <Image resizeMode="contain" style={styles.img} source={accountIcon}/>
                 </Pressable>
             </Link>
+            <Link href="./Settings" asChild>
+                <Pressable style={styles.button}>
+                    <Image resizeMode="contain" style={styles.img} source={settingsIcon}/>
+                </Pressable>
+            </Link>
         </View>
     );
 }
@@ -147,7 +153,7 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 20
     },
     button: {
-        width: '25%',
+        width: '20%',
         height: '75%',
         justifyContent: "center",
         alignItems: "center"
