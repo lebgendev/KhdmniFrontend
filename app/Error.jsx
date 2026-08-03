@@ -62,7 +62,8 @@ const styles = StyleSheet.create({
         backgroundColor: "#d62a2a",
         borderColor: "#000000",
         borderStyle: "solid",
-        borderWidth: 1
+        borderWidth: 1,
+        zIndex: 10
     },
     text: {
         fontSize: 20,

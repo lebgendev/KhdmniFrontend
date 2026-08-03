@@ -5,6 +5,8 @@ import loginBG from '../../assets/bgs/loginBG.png'
 import * as SecureStore from 'expo-secure-store';
 import Error from '../Error'
 
+import {BASE_URL} from "../../src/config/BASE_URL"
+
 
 
 
@@ -32,7 +34,7 @@ const Login = () => {
             return;
         }
         try{
-            const loginResponse = await fetch("http://192.168.100.10:5432/user/login", {
+            const loginResponse = await fetch(`${BASE_URL}/user/login`, {
                 method: "POST",
                 headers: {
                    'Content-Type': 'application/json', 

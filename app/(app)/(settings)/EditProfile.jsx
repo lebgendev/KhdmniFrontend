@@ -4,14 +4,16 @@ import { View, Dimensions, Text, StyleSheet, ScrollView, Image, Pressable } from
 import { Link } from "expo-router";
 import edit from "../../../assets/icons/edit.png"
 import arrow from "../../../assets/icons/arrowRight.png"
+import arrowLeft from "../../../assets/icons/arrowLeft.png"
+import { useRouter } from "expo-router";
 
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 
-const Settings = () => {
+const EditProfile = () => {
 
-
+    const router = useRouter()
 
 
 
@@ -19,6 +21,11 @@ const Settings = () => {
         <SafeAreaProvider>
             <SafeAreaView style={styles.container}>
                 <ScrollView style={styles.container} contentContainerStyle={styles.inner}>
+                    <Pressable onPress={() => {
+                        if(router.canGoBack) router.back();
+                    }} style={{position: "absolute", top: 0, left: 0, padding: 20}}>
+                        <Image source={arrowLeft} style={{height: windowHeight*0.05, aspectRatio: 1}}></Image>
+                    </Pressable>
                     <View style={{width: windowWidth, height: windowHeight*0.4, justifyContent: "center", alignItems: "center"}}>
                         <Text style={[styles.defaultText, {fontSize: 30, fontWeight: "bold"}]}>Edit Profile</Text>
                     </View>
@@ -79,4 +86,4 @@ const styles = StyleSheet.create({
 
 
 
-export default Settings
+export default EditProfile

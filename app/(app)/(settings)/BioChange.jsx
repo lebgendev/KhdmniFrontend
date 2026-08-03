@@ -3,10 +3,11 @@ import { useState, useEffect } from "react"
 import { useRouter } from "expo-router"
 import * as SecureStore from "expo-secure-store"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
-import x from "../../../assets/icons/x.png"
+import arrowLeft from "../../../assets/icons/arrowLeft.png"
 import accept from "../../../assets/icons/accept.png"
 import Error from "../../Error"
 import Success from "../../Success"
+import { BASE_URL } from "../../../src/config/BASE_URL"
 
 
 const windowWidth = Dimensions.get('window').width;
@@ -27,7 +28,7 @@ const BioChange = () => {
                     try{
                         const userAccessToken = await SecureStore.getItemAsync("user_access_token");
                         if(userAccessToken){
-                            const res = await fetch("http://192.168.100.10:5432/user/getProfile", {
+                            const res = await fetch(`${BASE_URL}/user/getProfile`, {
                                 method: "GET",
                                 headers: {
                                     'Authorization': `Bearer ${userAccessToken}`
@@ -44,7 +45,7 @@ const BioChange = () => {
         
                         const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
                         if(userRefreshToken){
-                            const res = await fetch("http://192.168.100.10:5432/user/getProfile", {
+                            const res = await fetch(`${BASE_URL}/user/getProfile`, {
                                 method: "GET",
                                 headers: {
                                     'Authorization': `Bearer ${userRefreshToken}`
@@ -85,7 +86,7 @@ const BioChange = () => {
         try{
             const userAccessToken = await SecureStore.getItemAsync("user_access_token");
             if(userAccessToken){
-                const res = await fetch("http://192.168.100.10:5432/user/changeBio", {
+                const res = await fetch(`${BASE_URL}/user/changeBio`, {
                     method: "POST",
                     headers: {
                         'Authorization': `Bearer ${userAccessToken}`,
@@ -106,7 +107,7 @@ const BioChange = () => {
 
             const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
             if(userRefreshToken){
-                const res = await fetch("http://192.168.100.10:5432/user/changeBio", {
+                const res = await fetch(`${BASE_URL}/user/changeBio`, {
                     method: "POST",
                     headers: {
                         'Authorization': `Bearer ${userRefreshToken}`,
@@ -121,6 +122,7 @@ const BioChange = () => {
                     return;
                 } else {
                     setErrorMessage({message: await res.text()});
+                    return;
                 }
             } 
 
@@ -151,7 +153,7 @@ const BioChange = () => {
                     <Pressable onPress={() => {
                         if(router.canGoBack) router.back();
                     }}>
-                        <Image style={styles.img} source={x}/>
+                        <Image style={styles.img} source={arrowLeft}/>
                     </Pressable>
                     <Text style={[styles.defaultText, styles.titleText]}>Edit Bio</Text>
                     <Pressable onPress={changeBio}>

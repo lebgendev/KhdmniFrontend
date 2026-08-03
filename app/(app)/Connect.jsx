@@ -6,6 +6,7 @@ import * as SecureStore from "expo-secure-store"
 import Animated, { useSharedValue, withTiming, useAnimatedStyle, runOnJS } from "react-native-reanimated";
 import { Gesture, Directions, GestureHandlerRootView, useFlingGesture, GestureDetector } from 'react-native-gesture-handler';
 import Error from "../Error";
+import { BASE_URL } from "../../src/config/BASE_URL";
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -45,7 +46,7 @@ const Connect = () => {
                     const userAccessToken = await SecureStore.getItemAsync("user_access_token");
                     console.log("---------------", userAccessToken);
                     if(userAccessToken){
-                        const res = await fetch("http://192.168.100.10:5432/jobRecommendations", {
+                        const res = await fetch(`${BASE_URL}/jobRecommendations`, {
                             method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userAccessToken}`
@@ -77,7 +78,7 @@ const Connect = () => {
     
                     const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
                     if(userRefreshToken){
-                        const res = await fetch("http://192.168.100.10:5432/jobRecommendations", {
+                        const res = await fetch(`${BASE_URL}/jobRecommendations`, {
                             method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userRefreshToken}`
@@ -134,8 +135,15 @@ const Connect = () => {
                 opacity.value = withTiming(1, { duration: 500 });
                 rotate.value = 0;
                 if(jobs.length !== 0){
-                    const t = await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.png`) ? `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.png` : defaultPFP;
-                    setImageURL(t);
+                    if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.png`)){
+                                setImageURL(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.png`);
+                            } else if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.jpg`)){
+                                setImageURL(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.jpg`);
+                            }else if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.jpeg`)){
+                                setImageURL(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${jobs.at(-1).poster_uid}-profile-picture.jpeg`);
+                            } else {
+                                setImageURL(defaultPFP);
+                            }
                 }
             }
 

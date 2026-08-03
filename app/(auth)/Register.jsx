@@ -4,8 +4,9 @@ import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackgrou
 import loginBG from '../../assets/bgs/loginBG.png'
 import * as SecureStore from 'expo-secure-store';
 import Error from "../Error";
-import { ActivityIndicator } from "react-native-web";
-import { sendIntent } from "expo-linking";
+
+import {BASE_URL} from "../../src/config/BASE_URL"
+
 
 
 
@@ -54,7 +55,7 @@ const Register = () => {
         }
 
         try{
-            const registerResponse = await fetch("http://192.168.100.10:5432/user/register", {
+            const registerResponse = await fetch(`${BASE_URL}/user/register`, {
                 method: "POST",
                 headers: {
                    'Content-Type': 'application/json', 

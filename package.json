@@ -4,10 +4,13 @@
   "main": "expo-router/entry",
   "type": "module",
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
     "ansi-escapes": "^7.3.0",
     "expo": "~56.0.15",
     "expo-constants": "~56.0.18",
     "expo-document-picker": "~56.0.4",
+    "expo-file-system": "~56.0.8",
+    "expo-image-picker": "~56.0.22",
     "expo-linking": "~56.0.15",
     "expo-router": "~56.2.14",
     "expo-secure-store": "~56.0.4",

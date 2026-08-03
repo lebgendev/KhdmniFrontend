@@ -3,6 +3,7 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { useState, useEffect } from "react";
 import * as SecureStore from "expo-secure-store"
+import { BASE_URL } from "../../src/config/BASE_URL";
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -13,6 +14,7 @@ const Account = () => {
     const checkPhotoExists = async (link) => {
         try {
             const res = await fetch(link, {method: "HEAD"});
+            console.log("Photo exists: ", res.ok, "for", link.slice(link.length-3, link.length));
             return res.ok;
         } catch (e) {
             return false;
@@ -38,7 +40,7 @@ const Account = () => {
                     const userAccessToken = await SecureStore.getItemAsync("user_access_token");
                     if(userAccessToken){
                         console.log("HIIIIIIIIIIII");
-                        const res = await fetch("http://192.168.100.10:5432/user/getProfile", {
+                        const res = await fetch(`${BASE_URL}/user/getProfile`, {
                             method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userAccessToken}`
@@ -47,8 +49,12 @@ const Account = () => {
                         if(res.ok) {
                             const user = await res.json();
                             await SecureStore.setItemAsync("user_access_token", user.accessToken);
-                            if(await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`)){
+                            if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`)){
                                 setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`});
+                            } else if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpg`)){
+                                setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpg`});
+                            }else if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpeg`)){
+                                setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpeg`});
                             } else {
                                 setProfileInfo({...profileInfo, ...user.data});
                             }
@@ -65,7 +71,7 @@ const Account = () => {
     
                     const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
                     if(userRefreshToken){
-                        const res = await fetch("http://192.168.100.10:5432/user/getProfile", {
+                        const res = await fetch(`${BASE_URL}/user/getProfile`, {
                             method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userRefreshToken}`

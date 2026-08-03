@@ -6,6 +6,7 @@ import * as SecureStore from "expo-secure-store"
 import JobCard from "./JobCard";
 import AddJobMenu from "./addJobMenu";
 import Error from "../Error";
+import { BASE_URL } from "../../src/config/BASE_URL";
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -29,7 +30,7 @@ const AddJobs = () => {
                 try{
                     const userAccessToken = await SecureStore.getItemAsync("user_access_token");
                     if(userAccessToken){
-                        const res = await fetch("http://192.168.100.10:5432/fetchJobs", {
+                        const res = await fetch(`${BASE_URL}/fetchJobs`, {
                             method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userAccessToken}`
@@ -54,7 +55,7 @@ const AddJobs = () => {
     
                     const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
                     if(userRefreshToken){
-                        const res = await fetch("http://192.168.100.10:5432/fetchJobs", {
+                        const res = await fetch(`${BASE_URL}/fetchJobs`, {
                             method: "GET",
                             headers: {
                                 'Authorization': `Bearer ${userRefreshToken}`

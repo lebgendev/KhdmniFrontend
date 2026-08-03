@@ -10,6 +10,7 @@ import Animated, { useSharedValue, useAnimatedStyle,
     withTiming, withDelay, withSequence, cancelAnimation,
     runOnJS
  } from "react-native-reanimated";
+import { BASE_URL } from "../../src/config/BASE_URL";
 
 
  const windowWidth = Dimensions.get('window').width;
@@ -59,7 +60,7 @@ const AddJobMenu = (props) => {
         try{
             const accessToken = await SecureStore.getItemAsync("user_access_token");
             if(accessToken){
-                const res = await fetch("http://192.168.100.10:5432/addJob", {
+                const res = await fetch(`${BASE_URL}/addJob`, {
                     method: "POST",
                     headers: {
                         'Authorization': `Bearer ${accessToken}`,
@@ -79,7 +80,7 @@ const AddJobMenu = (props) => {
 
             const refreshToken = await SecureStore.getItemAsync("user_refresh_token");
             if(refreshToken){
-                const res = await fetch("http://192.168.100.10:5432/addJob", {
+                const res = await fetch(`${BASE_URL}/addJob`, {
                     method: "POST",
                     headers: {
                         'Authorization': `Bearer ${refreshToken}`,

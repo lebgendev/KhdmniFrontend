@@ -28,9 +28,9 @@ const Settings = () => {
                             <Image style={styles.img} source={arrow}/>
                         </Pressable>
                     </Link>
-                    <Link href="./EditProfile" asChild>
+                    <Link href="./EditAppearance" asChild>
                         <Pressable style={styles.option}>
-                            <Text style={styles.defaultText, {width: "80%", fontSize: 20}}>Edit Profile</Text>
+                            <Text style={styles.defaultText, {width: "80%", fontSize: 20}}>Edit Appearance</Text>
                             <Image style={styles.img} source={arrow}/>
                         </Pressable>
                     </Link>

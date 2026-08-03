@@ -2,6 +2,7 @@ import {  View, ActivityIndicator} from "react-native";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import * as SecureStore from 'expo-secure-store';
+import { BASE_URL } from "../src/config/BASE_URL";
 
 
 const Loading = () => {
@@ -16,7 +17,7 @@ const Loading = () => {
                 try{
                     const userAccessToken = await SecureStore.getItemAsync("user_access_token");
                     if(userAccessToken){
-                        const res = await fetch("http://192.168.100.10:5432/user/validateToken", {
+                        const res = await fetch(`${BASE_URL}/user/validateToken`, {
                             headers: {
                                 'Authorization': `Bearer ${userAccessToken}`
                             }
@@ -33,7 +34,7 @@ const Loading = () => {
     
                     const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
                     if(userRefreshToken){
-                        const res = await fetch("http://192.168.100.10:5432/user/validateToken", {
+                        const res = await fetch(`${BASE_URL}/user/validateToken`, {
                             headers: {
                                 'Authorization': `Bearer ${userRefreshToken}`
                             }

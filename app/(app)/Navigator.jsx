@@ -11,6 +11,7 @@ import searchIcon from "../../assets/icons/searchIcon.png"
 import addIcon from "../../assets/icons/addIcon.png"
 import manageIcon from "../../assets/icons/manageIcon.png"
 import settingsIcon from "../../assets/icons/settingsIcon.png"
+import { BASE_URL } from "../../src/config/BASE_URL";
 
 
 
@@ -29,7 +30,7 @@ const Navigator = () => {
                         const userAccessToken = await SecureStore.getItemAsync("user_access_token");
                         if(userAccessToken){
                             console.log("HIIIIIIIIIIII");
-                            const res = await fetch("http://192.168.100.10:5432/navigation", {
+                            const res = await fetch(`${BASE_URL}/navigation`, {
                                 method: "GET",
                                 headers: {
                                     'Authorization': `Bearer ${userAccessToken}`
@@ -52,7 +53,7 @@ const Navigator = () => {
         
                         const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
                         if(userRefreshToken){
-                            const res = await fetch("http://192.168.100.10:5432/user/getProfile", {
+                            const res = await fetch(`${BASE_URL}/navigation`, {
                                 method: "GET",
                                 headers: {
                                     'Authorization': `Bearer ${userRefreshToken}`
