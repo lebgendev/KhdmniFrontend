@@ -1,5 +1,5 @@
 import { View, Text, Image, StyleSheet, Dimensions, TextInput, Pressable } from "react-native"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useRouter } from "expo-router"
 import * as SecureStore from "expo-secure-store"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
@@ -8,21 +8,21 @@ import accept from "../../../assets/icons/accept.png"
 import Error from "../../Error"
 import Success from "../../Success"
 import { BASE_URL } from "../../../src/config/BASE_URL"
-
+import { useGlobalContext } from "../../GlobalContext" // Adjust path if needed
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 
 const UsernameChange = () => {
+    const { theme } = useGlobalContext();
+    const isDark = theme === "dark";
 
     let [username, setUsername] = useState("");
-
     let [errorMessage, setErrorMessage] = useState({message: ""});
     let [successMessage, setSuccessMessage] = useState({message: ""});
 
     const router = useRouter();
     
-
     const changeUsername = async () => {
         try{
             const userAccessToken = await SecureStore.getItemAsync("user_access_token");
@@ -38,12 +38,11 @@ const UsernameChange = () => {
                 if(res.ok) {
                     const user = await res.json();
                     await SecureStore.setItemAsync("user_access_token", user.accessToken);
-                    setSuccessMessage({message: "Username Updated Succussfully"});
+                    setSuccessMessage({message: "Username Updated Successfully"});
                     return;
                 } else {
                     setErrorMessage({message: await res.text()});
                 }
-
             } 
 
             const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
@@ -59,7 +58,7 @@ const UsernameChange = () => {
                 if(res.ok) {
                     const user = await res.json();
                     await SecureStore.setItemAsync("user_access_token", user.accessToken);
-                    setSuccessMessage({message: "Username Updated Succussfully"});
+                    setSuccessMessage({message: "Username Updated Successfully"});
                     return;
                 } else {
                     setErrorMessage({message: await res.text()});
@@ -78,36 +77,37 @@ const UsernameChange = () => {
         } 
     }
 
-
-
-
-
-
-
     return (
         <SafeAreaProvider>
-            <SafeAreaView style={styles.container}>
+            <SafeAreaView style={[styles.container, { backgroundColor: isDark ? "#121212" : "#F4F2EE" }]}>
                 <Error error={errorMessage}/>
                 <Success success={successMessage}/>
-                <View style={{width: windowWidth, height: windowHeight*0.1, flexDirection: "row", justifyContent: "center", alignItems: "center"}}>
+                
+                <View style={styles.headerContainer}>
                     <Pressable onPress={() => {
-                        if(router.canGoBack) router.back();
-                    }}>
-                        <Image style={styles.img} source={x}/>
+                        if(router.canGoBack()) router.back();
+                    }} style={[styles.iconContainer, { backgroundColor: isDark ? "#1F1F1F" : "#FFFFFF", borderColor: isDark ? "#2C2C2C" : "#E0E0E0" }]}>
+                        <Image style={[styles.img, { tintColor: isDark ? "#FFFFFF" : "#111111" }]} source={x}/>
                     </Pressable>
-                    <Text style={[styles.defaultText, styles.titleText]}>Edit Username</Text>
-                    <Pressable onPress={changeUsername}>
-                        <Image style={styles.img} source={accept}/>
+                    <Text style={[styles.defaultText, styles.titleText, { color: isDark ? "#FFFFFF" : "#111111" }]}>Edit Username</Text>
+                    <Pressable onPress={changeUsername} style={[styles.iconContainer, { backgroundColor: isDark ? "#1F1F1F" : "#FFFFFF", borderColor: isDark ? "#2C2C2C" : "#E0E0E0" }]}>
+                        <Image style={[styles.img, { tintColor: isDark ? "#FFFFFF" : "#111111" }]} source={accept}/>
                     </Pressable>
-                    
                 </View>
+
                 <View style={{width: windowWidth, height: windowHeight*0.9, alignItems: "center"}}>
-                    <View style={styles.box}>
-                        <TextInput value={username} onChangeText={setUsername} placeholder="Guest646461..."
-                        placeholderTextColor="#a8a7a7" style={styles.input}
-                        multiline maxLength={30}/>
-                        <Text style={{width: "100%", height: 30, textAlign: "right", paddingRight: 10,
-                            color: (username.length >= 30 ? "#c20101" : "#000")
+                    <View style={[styles.box, { backgroundColor: isDark ? "#1F1F1F" : "#FFFFFF", borderColor: isDark ? "#2C2C2C" : "#E0E0E0" }]}>
+                        <TextInput 
+                            value={username} 
+                            onChangeText={setUsername} 
+                            placeholder="Guest646461..."
+                            placeholderTextColor={isDark ? "#666666" : "#a8a7a7"} 
+                            style={[styles.input, { color: isDark ? "#FFFFFF" : "#000000" }]}
+                            multiline 
+                            maxLength={30}
+                        />
+                        <Text style={{width: "100%", height: 30, textAlign: "right", paddingRight: 15,
+                            color: (username.length >= 30 ? "#c20101" : (isDark ? "#888888" : "#666666"))
                         }}>
                             {username.length}/30
                         </Text>
@@ -116,7 +116,6 @@ const UsernameChange = () => {
             </SafeAreaView>
         </SafeAreaProvider>
     );
-
 }
 
 const styles = StyleSheet.create({
@@ -126,37 +125,59 @@ const styles = StyleSheet.create({
         color: "#000000"
     },
     titleText: {
-        marginTop: 35,
-        marginBottom: 10,
-        fontSize: 20, fontWeight: "bold", textAlign: "left", width: windowWidth*0.6
+        fontSize: 20, 
+        fontWeight: "800", 
+        textAlign: "center", 
+        flex: 1,
+        letterSpacing: -0.5
     },
     container: {
         flex: 1,
-        backgroundColor: '#ffffff'
+    },
+    headerContainer: {
+        width: windowWidth,
+        height: windowHeight * 0.1,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingHorizontal: 20,
+        marginTop: 10,
+    },
+    iconContainer: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        borderWidth: 1,
+        justifyContent: "center",
+        alignItems: "center",
     },
     img: {
-        marginTop: 40,
-        height: windowHeight*0.05,
-        width: windowHeight*0.05,
-        margin: 20
+        height: 20,
+        width: 20,
+        resizeMode: "contain"
     },
     box: {
         marginTop: 30,
         minHeight: windowHeight*0.1,
-        width: windowWidth*0.8,
+        width: windowWidth*0.88,
         borderWidth: 1,
-        borderColor: "#000",
-        borderRadius: 15
+        borderRadius: 20,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
+        shadowRadius: 12,
+        elevation: 3,
+        overflow: "hidden"
     },
     input: {
         height: windowHeight*0.075,
         width: "100%",
-        padding: 20,
-        textAlignVertical: "top"
+        paddingHorizontal: 20,
+        paddingTop: 16,
+        textAlignVertical: "top",
+        fontSize: 16,
+        fontFamily: "Satoshi-Variable"
     }
-})
+});
 
-
-
-
-export default UsernameChange
+export default UsernameChange;

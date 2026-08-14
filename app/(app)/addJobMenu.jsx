@@ -1,77 +1,61 @@
-
-
 import { Dimensions, View, Text, StyleSheet, TextInput, ScrollView, Pressable, Image } from "react-native"
 import { useEffect, useState } from "react";
-import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store"
 import x from "../../assets/icons/x.png"
 
-import Animated, { useSharedValue, useAnimatedStyle,
-    withTiming, withDelay, withSequence, cancelAnimation,
-    runOnJS
- } from "react-native-reanimated";
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, runOnJS } from "react-native-reanimated";
 import { BASE_URL } from "../../src/config/BASE_URL";
+import { useGlobalContext } from "../GlobalContext";
 
-
- const windowWidth = Dimensions.get('window').width;
- const windowHeight = Dimensions.get('window').height;
-
+const { width: windowWidth, height: windowHeight } = Dimensions.get('window');
 
 const AddJobMenu = (props) => {
-
+    const { theme } = useGlobalContext();
+    const isDark = theme === "dark";
+    
     const height = useSharedValue(0);
-
-    const router = useRouter();
-
-    let [loading, setLoading] = useState(false);
-
-    let [title, setTitle] = useState("");
-    let [desc, setDesc] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [title, setTitle] = useState("");
+    const [desc, setDesc] = useState("");
 
     useEffect(() => {
-
-        cancelAnimation(height);
-
-        height.value = withTiming(windowHeight*0.8, { duration: 500 });
-
+        height.value = withTiming(windowHeight * 0.9, { duration: 400 });
     }, []);
 
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            height: height.value
-        };
-    });
+    const animatedStyle = useAnimatedStyle(() => ({
+        height: height.value,
+        position: 'absolute',
+        bottom: 0,
+    }));
 
+    const leave = () => {
+        height.value = withTiming(0, { duration: 400 }, (finished) => {
+            if (finished && props.cancel) runOnJS(props.cancel)();
+        });
+    };
 
     const add = async () => {
+        if (!title.trim() || !desc.trim()) {
+            props.setErrorMessage({ message: "Every box should be filled!" });
+            return;
+        }
+
         setLoading(true);
-        if(title.length === 0 || desc.length === 0){
-            props.setErrorMessage({ message: "Every box should be filled!"});
-            setLoading(false);
-            return;
-        }
 
-        if(!title.length > 50 || desc.length > 1000){
-            props.setErrorMessage({message: "Input mustn't exceed max length!"});
-            setLoading(false);
-            return;
-        }
-
-        try{
+        try {
             const accessToken = await SecureStore.getItemAsync("user_access_token");
-            if(accessToken){
+            if (accessToken) {
                 const res = await fetch(`${BASE_URL}/addJob`, {
                     method: "POST",
                     headers: {
                         'Authorization': `Bearer ${accessToken}`,
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({title: title, description: desc})
+                    body: JSON.stringify({ title, description: desc })
                 });
-                if(res.ok){
+                if (res.ok) {
                     const t = await res.json();
                     props.setJobs(t);
-                    console.log(t);
                     setLoading(false);
                     leave();
                     return;
@@ -79,24 +63,24 @@ const AddJobMenu = (props) => {
             }
 
             const refreshToken = await SecureStore.getItemAsync("user_refresh_token");
-            if(refreshToken){
+            if (refreshToken) {
                 const res = await fetch(`${BASE_URL}/addJob`, {
                     method: "POST",
                     headers: {
                         'Authorization': `Bearer ${refreshToken}`,
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({title: title, description: desc})
+                    body: JSON.stringify({ title, description: desc })
                 });
-                if(res.ok){
+                if (res.ok) {
                     const t = await res.json();
                     props.setJobs(t);
-                    leave();
                     setLoading(false);
+                    leave();
                     return;
                 } else {
                     const r = await res.text();
-                    props.setErrorMessage({message: r});
+                    props.setErrorMessage({ message: r });
                     setLoading(false);
                 }
             }
@@ -108,90 +92,102 @@ const AddJobMenu = (props) => {
             setLoading(false);
             leave();
         } catch (e) {
-            console.log(e);
-
+            setLoading(false);
+            console.error(e);
         }
-    }
-
-    const leave = () => {
-        height.value = withTiming(0, { duration: 500 }, (finished) => {
-            if (finished && props.cancel){
-                runOnJS(props.cancel)();
-            }
-        });
-    }
-
-
+    };
 
     return (
-        <Animated.View style={[styles.container, animatedStyle]}>
-            <Pressable style={{position: "absolute", zIndex: 5, top: 20, right: 30}}
-            onPress={() => leave()}>
-                <Image source={x} style={{height: 25, width: 25}}/>
-            </Pressable>
-            <ScrollView style={{flex: 1}} contentContainerStyle={styles.inner}>
-                
-                <Text style={[styles.defaultText, styles.titleText]}>Title</Text>
-                <TextInput value={title} onChangeText={setTitle} style={styles.input} maxLength={50} placeholder="e.g. Senior Software Engineer"
-                placeholderTextColor="#dadada"/>
-                <Text style={[styles.defaultText, styles.titleText]}>Description</Text>
-                <TextInput value={desc} onChangeText={setDesc} multiline maxLength={1000} placeholder="e.g. requirements, challenges, general details..."
-                placeholderTextColor="#dadada" style={[styles.input, {height:"auto", minHeight: windowHeight*0.2, textAlignVertical: "top"}]}/>
+        <Animated.View style={[styles.container, animatedStyle, { backgroundColor: isDark ? "#121212" : "#FFFFFF" }]}>
+            <View style={styles.header}>
+                <Text style={[styles.headerText, { color: isDark ? "#FFF" : "#000" }]}>Create Job Posting</Text>
+                <Pressable onPress={leave} hitSlop={20}>
+                    <Image source={x} style={{ height: 24, width: 24, tintColor: isDark ? "#FFF" : "#000" }} />
+                </Pressable>
+            </View>
 
-                {!loading && <Pressable onPress={add} style={styles.btn}>
-                    <Text style={{fontSize: 22, fontWeight: "bold"}}>Submit</Text>
-                </Pressable>}
-                {loading && <Pressable style={styles.btn}>
-                    <Text style={{fontSize: 22, fontWeight: "bold"}}>Loading</Text>
-                </Pressable>}
+            <ScrollView contentContainerStyle={styles.inner}>
+                <Text style={[styles.label, { color: isDark ? "#AAA" : "#666" }]}>Job Title</Text>
+                <TextInput 
+                    value={title} 
+                    onChangeText={setTitle} 
+                    style={[styles.input, { color: isDark ? "#FFF" : "#000", borderColor: isDark ? "#333" : "#DDD" }]} 
+                    maxLength={50} 
+                    placeholder="e.g. Senior Software Engineer"
+                    placeholderTextColor={isDark ? "#555" : "#AAA"}
+                />
+
+                <Text style={[styles.label, { color: isDark ? "#AAA" : "#666" }]}>Description</Text>
+                <TextInput 
+                    value={desc} 
+                    onChangeText={setDesc} 
+                    multiline 
+                    maxLength={1000} 
+                    placeholder="Describe requirements and challenges..."
+                    placeholderTextColor={isDark ? "#555" : "#AAA"} 
+                    style={[styles.input, styles.textArea, { color: isDark ? "#FFF" : "#000", borderColor: isDark ? "#333" : "#DDD" }]}
+                />
+
+                <Pressable onPress={add} disabled={loading} style={[styles.btn, { backgroundColor: isDark ? "#FFF" : "#000" }]}>
+                    <Text style={{ fontSize: 18, fontWeight: "700", color: isDark ? "#000" : "#FFF" }}>
+                        {loading ? "Posting..." : "Post Job"}
+                    </Text>
+                </Pressable>
             </ScrollView>
         </Animated.View>
-        
-    )
-}
-
-
+    );
+};
 
 const styles = StyleSheet.create({
-    defaultText: {
-        fontFamily: "Satoshi-Variable",
-        fontSize: 17,
-        color: "#000000"
-    },
-    titleText: {
-        marginTop: 35,
-        marginBottom: 10,
-        fontSize: 20, fontWeight: "bold", textAlign: "left", width: windowWidth*0.8
-    },
     container: {
-        backgroundColor: "#ffffff",
         width: windowWidth,
-        borderWidth: 1,
-        borderColor: "#000000",
-        zIndex: 1000
-    }, 
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
+        zIndex: 1000,
+        paddingTop: 20,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: -5 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+        elevation: 10,
+    },
+    header: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingHorizontal: 30,
+        marginBottom: 20,
+    },
+    headerText: {
+        fontSize: 22,
+        fontWeight: "800",
+    },
     inner: {
-        padding: 50,
-        minHeight: windowHeight*1,
-        alignItems: "center"
+        paddingHorizontal: 30,
+        paddingBottom: 100,
+    },
+    label: {
+        fontSize: 14,
+        fontWeight: "600",
+        marginBottom: 8,
+        marginTop: 20,
     },
     input: {
-        borderWidth: 1,
-        borderColor: "#00000",
-        borderRadius: 10,
-        height: windowHeight*0.075,
-        padding: 10,
-        width: "100%"
+        borderWidth: 1.5,
+        borderRadius: 12,
+        padding: 16,
+        fontSize: 16,
+    },
+    textArea: {
+        height: 150,
+        textAlignVertical: "top",
     },
     btn: {
-        margin: 30,
-        borderColor: "#000000",
-        borderWidth: 1,
-        padding: 10,
-        borderRadius: 10,
-        marginBottom: 120
+        marginTop: 40,
+        padding: 18,
+        borderRadius: 12,
+        alignItems: "center",
     }
 });
 
-
-export default AddJobMenu
+export default AddJobMenu;

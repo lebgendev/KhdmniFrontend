@@ -28,8 +28,8 @@ const Success = (props) => {
         );
 
         translateY.value = withSequence(
-        withTiming(-50, { duration: 500 }), 
-        withDelay(1000, withTiming(50, { duration: 500 })) 
+        withTiming(50, { duration: 500 }), 
+        withDelay(1000, withTiming(-50, { duration: 500 })) 
         );
     }, [props.success]);
 
@@ -53,7 +53,7 @@ const Success = (props) => {
 const styles = StyleSheet.create({
     container: {
         position: "absolute",
-        bottom: 0,
+        top: 0,
         alignSelf: "center",
         width: "80%",
         height: 50,

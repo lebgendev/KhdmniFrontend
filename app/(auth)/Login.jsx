@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground } from "react-native"
+import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground, Image } from "react-native"
 import { useRouter, Link } from "expo-router";
-import loginBG from '../../assets/bgs/loginBG.png'
+import loginBG from '../../assets/bgs/authBG.png'
 import * as SecureStore from 'expo-secure-store';
 import Error from '../Error'
+import yesshow from '../../assets/icons/show.png';
+import noshow from '../../assets/icons/noshow.png'
 
 import {BASE_URL} from "../../src/config/BASE_URL"
 
 
 
+
+const {height: windowHeight, width: windowWidth} = Dimensions.get("window");
 
 const Login = () => {
 
@@ -17,6 +21,7 @@ const Login = () => {
     let [email, setEmail] = useState("");
     let [password, setPassword] = useState("");
     let [errorMessage, setErrorMessage] = useState({message: ""});
+    let [show, setShow] = useState(false);
 
     const validateEmail = (email) => {
         const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -63,35 +68,59 @@ const Login = () => {
             
             <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
                 <Error error={errorMessage}/>
+                <View style={{height: windowHeight*0.2, justifyContent: "center", alignItems: "center"}}>
+                    <View style={{height: "50%", aspectRatio: 1, backgroundColor: "#fff", borderRadius: 15, justifyContent: "center", alignItems: "center"}}>
+                        <Text>Logo</Text>
+                    </View>
+                </View>
                 <View style={styles.innerContainer}>
-                    <TextInput style={styles.input} placeholder="Something@mail.com"
-                    value={email} placeholderTextColor="#979797"
-                    onChangeText={(value) => setEmail(value)}/>
+                    <Text style={[styles.defaultText, {fontSize: 40}]}>
+                        Sign in
+                    </Text>
 
-                    <TextInput style={styles.input} placeholder="Password"
-                    value={password} placeholderTextColor="#979797"
-                    secureTextEntry={true}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    textContentType="password"
-                    onChangeText={(value) => setPassword(value)}/>
-
+                    <View style={styles.box}>
+                        <Text style={styles.defaultText}>E-mail</Text>
+                        <TextInput style={[styles.defaultText, styles.input]} placeholder="Something@mail.com"
+                        value={email} placeholderTextColor="#979797"
+                        onChangeText={(value) => setEmail(value)}/>
+                    </View>
+                    <View style={styles.box}>
+                        <Text style={styles.defaultText}>Password</Text>
+                        <View style={[styles.input, {flexDirection: "row", justifyContent: "center", alignItems: "center"}]}>
+                            <TextInput style={[styles.defaultText, {width: "80%", height: "100%", padding: 10, margin: 0}]} placeholder="Password"
+                                value={password} placeholderTextColor="#979797"
+                                secureTextEntry={!show}
+                                autoCapitalize="none"
+                                autoCorrect={false}
+                                textContentType="password"
+                                onChangeText={(value) => setPassword(value)}/>
+                            <Pressable onPress={() => setShow(prev => !prev)} style={{height: "100%", width: "20%", justifyContent: "center", alignItems: "center"}}>
+                                <Image source={show ? noshow : yesshow} style={{height: "50%", aspectRatio: 1}}></Image>
+                            </Pressable>
+                        </View>
+                        
+                    </View>
                     <Pressable onPress={login} style={styles.loginButton}>
-                        <Text style={{color: "#000000"}}>Login</Text>
+                        <Text style={styles.defaultText}>Login</Text>
                     </Pressable>
 
                     <View style={{flexDirection: "row"}}>
-                        <Text>Don't have an account?</Text>
-                        <Link style={{color: "#5b0097", marginLeft: 5}} href="/(auth)/Register">Register</Link>
+                        <Text style={styles.defaultText}>Don't have an account?</Text>
+                        <Link style={[styles.defaultText, {color: "#5b0097"}]} href="/(auth)/Register">Register</Link>
                     </View>
+                    {/* 
+
+                    
+
+                    
+
+                     */}
 
                 </View>
             </ImageBackground>
         </View>
     )
 }
-
-const {height: windowHeight, width: windowWidth} = Dimensions.get("window");
 
 
 const styles = StyleSheet.create({
@@ -101,48 +130,51 @@ const styles = StyleSheet.create({
         alignItems: "center",
         backgroundColor: "#ffffff"
     },
+    defaultText:{
+        fontFamily: "Satoshi-Variable",
+        fontSize: 17,
+        color: "#000",
+        margin: 5
+    },
     innerContainer: {
+        backgroundColor: "#fff",
         width: windowWidth,
-        height: windowHeight*0.3,
-        justifyContent: "space-between",
+        height: windowHeight*0.8,
+        justifyContent: "left",
         alignItems: "center",
-        flexDirection: "column"
-    },
-
-    input: {
-        width: "70%",
-        height: "27%",
-        backgroundColor: "#ffffff",
-        padding: 5,
-        margin: 10,
-        borderColor: "#000000",
-        borderRadius: 4,
-        borderStyle: "solid",
-        borderWidth: 1,
-        color: "#000000",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: 5
-    },
-
-    loginButton: {
-        width: "30%",
-        height: "27%",
-        backgroundColor: "#ffffff",
-        padding: 5,
-        margin: 10,
-        borderColor: "#000000",
-        borderRadius: 20,
-        borderStyle: "solid",
-        borderWidth: 1,
-        justifyContent: "center",
-        alignItems: "center"
+        borderTopLeftRadius: 40,
+        borderTopRightRadius: 40,
+        padding: 40
     },
     bg: {
         flex: 1,
         justifyContent: "center",
         alignItems: "center"
+    },
+    box: {
+        margin: 5,
+        width: windowWidth*0.8,
+        height: windowHeight*0.1,
+        marginBottom: 20
+    },
+    input: {
+        padding: 10,
+        width: "100%",
+        height: "80%",
+        borderColor: "#000",
+        borderWidth: 1,
+        borderRadius: 20
+    },
+    loginButton: {
+        padding: 10,
+        paddingHorizontal: 20,
+        margin: 20,
+        borderColor: "#000",
+        borderWidth: 1,
+        borderRadius: 15,
+
     }
+
 
 });
 

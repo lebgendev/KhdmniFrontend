@@ -52,10 +52,10 @@ const Loading = () => {
                         SecureStore.deleteItemAsync("user_access_token"),
                         SecureStore.deleteItemAsync("user_refresh_token")
                     ]);
-                    if(isMounted) router.replace("/(auth)/Login");
+                    if(isMounted) router.replace("/(auth)/Welcome");
                     
                 } catch(e) {
-                    if(isMounted) router.replace("/(auth)/Login");
+                    if(isMounted) router.replace("/(auth)/Welcome");
                 }    
                 
             }

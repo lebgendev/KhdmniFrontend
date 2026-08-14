@@ -1,165 +1,168 @@
-import { StyleSheet, View, Text, Dimensions, FlatList, Pressable} from "react-native";
+import { StyleSheet, View, Text, Dimensions, FlatList, Pressable } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
-import { Link, useRouter } from "expo-router";
-import { useState, useEffect, use } from "react";
-import * as SecureStore from "expo-secure-store"
+import { useRouter } from "expo-router";
+import { useState, useEffect } from "react";
+import * as SecureStore from "expo-secure-store";
 import JobCard from "./JobCard";
 import AddJobMenu from "./addJobMenu";
 import Error from "../Error";
 import { BASE_URL } from "../../src/config/BASE_URL";
+import { useGlobalContext } from "../GlobalContext";
 
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+const { width: windowWidth, height: windowHeight } = Dimensions.get('window');
 
 const AddJobs = () => {
-
-    let [errorMessage, setErrorMessage] = useState({message: ""});
-
-
-    let [jobs, setJobs] = useState([]);
-
-    let [add, setAdd] = useState(false);
+    const [errorMessage, setErrorMessage] = useState({ message: "" });
+    const [jobs, setJobs] = useState([]);
+    const [add, setAdd] = useState(false);
 
     const router = useRouter();
-
-    console.log("added jobs page");
+    const { theme } = useGlobalContext();
+    const isDark = theme === "dark";
 
     useEffect(() => {
-            let isMounted = true;
-            const checkExistence = async () => {
-                try{
-                    const userAccessToken = await SecureStore.getItemAsync("user_access_token");
-                    if(userAccessToken){
-                        const res = await fetch(`${BASE_URL}/fetchJobs`, {
-                            method: "GET",
-                            headers: {
-                                'Authorization': `Bearer ${userAccessToken}`
-                            }
-                        });
-                        if(res.ok) {
-                            const user = await res.json();
-                            console.log(user, " ---------- ");
-                            await SecureStore.setItemAsync("user_access_token", user.accessToken);
-                            setJobs([...jobs, ...user.data]);
-                            return;
-                        }  else {
-                            console.log(await res.text());
-                            console.log("HE AINT OK");
-                        }
-    
-                    } else {
-                        console.log("invalid token access");
+        let isMounted = true;
+        const checkExistence = async () => {
+            try {
+                const userAccessToken = await SecureStore.getItemAsync("user_access_token");
+                if (userAccessToken) {
+                    const res = await fetch(`${BASE_URL}/fetchJobs`, {
+                        method: "GET",
+                        headers: { 'Authorization': `Bearer ${userAccessToken}` }
+                    });
+                    if (res.ok) {
+                        const user = await res.json();
+                        await SecureStore.setItemAsync("user_access_token", user.accessToken);
+                        if (isMounted) setJobs(prev => [...prev, ...user.data]);
+                        return;
                     }
+                }
 
-                    console.log("access token null");
-    
-                    const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
-                    if(userRefreshToken){
-                        const res = await fetch(`${BASE_URL}/fetchJobs`, {
-                            method: "GET",
-                            headers: {
-                                'Authorization': `Bearer ${userRefreshToken}`
-                            }
-                        });
-                        if(res.ok) {
-                            const user = await res.json();
-                            await SecureStore.setItemAsync("user_access_token", user.accessToken);
-                            setJobs([...jobs, ...user.data]);
-                            return;
-                        } else {
-                            console.log("invalid refresh token");
-                        }
-                    } 
+                const userRefreshToken = await SecureStore.getItemAsync("user_refresh_token");
+                if (userRefreshToken) {
+                    const res = await fetch(`${BASE_URL}/fetchJobs`, {
+                        method: "GET",
+                        headers: { 'Authorization': `Bearer ${userRefreshToken}` }
+                    });
+                    if (res.ok) {
+                        const user = await res.json();
+                        await SecureStore.setItemAsync("user_access_token", user.accessToken);
+                        if (isMounted) setJobs(prev => [...prev, ...user.data]);
+                        return;
+                    }
+                }
 
-                    await Promise.all([
-                        SecureStore.deleteItemAsync("user_access_token"),
-                        SecureStore.deleteItemAsync("user_refresh_token")
-                    ]);
-                    console.log("failed to verify tokens");
-                    if(isMounted) router.replace("/(auth)/Login");
-                    
-                } catch(e) {
-                    console.log("failed to get tokens");
-                    console.log(e);
-                    if(isMounted) router.replace("/(auth)/Login");
-                }    
-                
+                await Promise.all([
+                    SecureStore.deleteItemAsync("user_access_token"),
+                    SecureStore.deleteItemAsync("user_refresh_token")
+                ]);
+                if (isMounted) router.replace("/(auth)/Login");
+            } catch (e) {
+                if (isMounted) router.replace("/(auth)/Login");
             }
-    
-            checkExistence();
+        };
 
-            return () => {
-                isMounted = false;
-            };
-            
-        }, []);
+        checkExistence();
+        return () => { isMounted = false; };
+    }, []);
 
-
-        const header = () => (
-            <View style={{width: windowWidth, height: windowHeight*0.2, justifyContent: "center", alignItems: "center"}}>
-                <Text style={[styles.defaultText, {fontSize: 25, fontWeight: "bold"}]}>Posted Jobs</Text>
+    const header = () => (
+        <View style={styles.headerContainer}>
+            <View>
+                <Text style={[styles.headerTitle, { color: isDark ? "#FFFFFF" : "#111111" }]}>Posted Jobs</Text>
+                <Text style={[styles.headerSubtitle, { color: isDark ? "#A0A0A0" : "#666666" }]}>
+                    {jobs.length} {jobs.length === 1 ? 'listing active' : 'listings active'}
+                </Text>
             </View>
-        )
-    
+        </View>
+    );
 
-    
-
-    return(
+    return (
         <SafeAreaProvider>
-            <SafeAreaView style={styles.container}>
-                <Error error={errorMessage}></Error>
+            <SafeAreaView style={[styles.container, { backgroundColor: isDark ? "#121212" : "#F8F9FA" }]}>
+                <Error error={errorMessage} />
                 
-                <FlatList contentContainerStyle={styles.list} data={jobs} renderItem={({item, index}) => <JobCard title={item.title} description={item.description} index={index} />} 
-                keyExtractor={(item, index) => index.toString()} ListHeaderComponent={header}/>
+                <FlatList 
+                    contentContainerStyle={styles.listContent}
+                    data={jobs} 
+                    renderItem={({ item, index }) => <JobCard job={item} index={index} />} 
+                    keyExtractor={(item, index) => index.toString()} 
+                    ListHeaderComponent={header}
+                    showsVerticalScrollIndicator={false}
+                />
                 
-                <Pressable onPress={() => setAdd(true)} style={[{justifyContent: "center", alignItems: "center"}, styles.addButton]}>
-                    <Text>add</Text>
+                <Pressable 
+                    onPress={() => setAdd(true)} 
+                    style={({ pressed }) => [
+                        styles.addButton, 
+                        { 
+                            backgroundColor: isDark ? "#FFFFFF" : "#111111",
+                            transform: [{ scale: pressed ? 0.94 : 1 }] 
+                        }
+                    ]}
+                >
+                    <Text style={[styles.addButtonText, { color: isDark ? "#111111" : "#FFFFFF" }]}>＋</Text>
                 </Pressable>
-                {add && <AddJobMenu cancel={() => setAdd(false)} setErrorMessage={(error) => setErrorMessage(error)} setJobs={(object) => setJobs([...jobs, object])}/>}
+
+                {add && (
+                    <AddJobMenu 
+                        cancel={() => setAdd(false)} 
+                        setErrorMessage={(error) => setErrorMessage(error)} 
+                        setJobs={(object) => setJobs(prev => [...prev, object])}
+                    />
+                )}
             </SafeAreaView>
         </SafeAreaProvider>
     );
-}
-
-
+};
 
 const styles = StyleSheet.create({
-    defaultText: {
-        fontFamily: "Satoshi-Variable",
-        fontSize: 17,
-        color: "#000000"
-    },
-    titleText: {
-        marginTop: 35,
-        marginBottom: 10,
-        fontSize: 20, fontWeight: "bold", textAlign: "left", width: windowWidth*0.8
-    },
     container: {
-        backgroundColor: "#ffffff",
         flex: 1,
-        paddingBottom: 60
     },
-    list: {
-        justifyContent: "center",
-        alignItems: "center"
+    listContent: {
+        paddingHorizontal: windowWidth * 0.05,
+        paddingBottom: 120,
+    },
+    headerContainer: {
+        width: "100%",
+        paddingVertical: 24,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    headerTitle: {
+        fontFamily: "Satoshi-Variable",
+        fontSize: 28,
+        fontWeight: "800",
+        letterSpacing: -0.5,
+    },
+    headerSubtitle: {
+        fontFamily: "Satoshi-Variable",
+        fontSize: 14,
+        marginTop: 4,
+        fontWeight: "500",
     },
     addButton: {
         position: "absolute",
-        bottom: 0,
-        right: 0,
-        marginBottom: 110,
-        marginRight: 20,
-        backgroundColor: '#ffffff',
-        width: windowWidth*0.2,
-        aspectRatio: 1,
-        borderWidth: 1,
-        borderColor: "#000000",
+        bottom: 110,
+        right: 24,
+        width: 60,
+        height: 60,
+        borderRadius: 30,
         justifyContent: "center",
         alignItems: "center",
-        borderRadius: windowWidth*0.1
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.2,
+        shadowRadius: 10,
+        elevation: 8,
+    },
+    addButtonText: {
+        fontSize: 28,
+        fontWeight: "300",
+        marginTop: -2,
     }
-
 });
 
-
-export default AddJobs
+export default AddJobs;

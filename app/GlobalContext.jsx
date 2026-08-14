@@ -1,22 +1,27 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { createAsyncStorage } from "@react-native-async-storage/async-storage";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const GlobalContext = createContext();
 
 export const GlobalProvider = ({ children }) => {
   const [theme, setTheme] = useState("light");
 
-  useEffect( () => {
-    const set = async () => {
-        
-        const t = await storage.getItem("userToken");
-        if(t){
-            setTheme(t);
+  useEffect(() => {
+    const initTheme = async () => {
+      try {
+        const t = await AsyncStorage.getItem("theme");
+        if (t) {
+          setTheme(t);
         } else {
-            await storage.setItem("theme", "light");
+          await AsyncStorage.setItem("theme", "light");
         }
-    }
-  }, [])
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    initTheme();
+  }, []);
+
   console.log(theme);
 
   return (

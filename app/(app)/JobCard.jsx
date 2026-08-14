@@ -1,107 +1,111 @@
-
-
-import { View, Text, StyleSheet, Dimensions, Pressable, Image } from "react-native"
+import { View, Text, StyleSheet, Dimensions, Pressable, Image } from "react-native";
 import { useEffect } from "react";
-import x from "../../assets/icons/xred.png"
-import edit from "../../assets/icons/edit.png"
+import x from "../../assets/icons/xred.png";
+import edit from "../../assets/icons/edit.png";
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, cancelAnimation, withDelay } from "react-native-reanimated";
+import { useGlobalContext } from "../GlobalContext";
 
-import Animated, { useSharedValue, useAnimatedStyle,
-    withTiming, cancelAnimation, withDelay
- } from "react-native-reanimated";
-
-
+const { width: windowWidth, height: windowHeight } = Dimensions.get('window');
 
 const JobCard = (props) => {
+    const { theme } = useGlobalContext();
+    const isDark = theme === "dark";
 
     const opacity = useSharedValue(0);
-    const translateX = useSharedValue(-30);
+    const translateY = useSharedValue(20);
 
     useEffect(() => {
-
-        if (!props.title || !props.description) return;
-
-        cancelAnimation(opacity);
-        cancelAnimation(translateX);
-
-        opacity.value = withDelay(props.index*200, withTiming(1, { duration: 500 }));
-
-        translateX.value = withDelay(props.index*200, withTiming(0, { duration: 700 }));
+        if (!props.job) return;
+        opacity.value = withDelay(props.index * 100, withTiming(1, { duration: 500 }));
+        translateY.value = withDelay(props.index * 100, withTiming(0, { duration: 500 }));
     }, []);
 
-    const animatedStyle = useAnimatedStyle(() => {
-        return {
-            opacity: opacity.value,
-            transform: [{ translateX: translateX.value }],
-        };
-    });
-
+    const animatedStyle = useAnimatedStyle(() => ({
+        opacity: opacity.value,
+        transform: [{ translateY: translateY.value }],
+    }));
 
     return (
-        <Animated.View style={[styles.container, animatedStyle]}>
-            <View style={[styles.view, {justifyContent: "center", height: "35%"}]}>
-                <Text style={[styles.defaultText, styles.title]}>{props.title}</Text>
+        <Animated.View style={[
+            styles.container, 
+            animatedStyle, 
+            { 
+                backgroundColor: isDark ? "#1F1F1F" : "#FFFFFF",
+                borderColor: isDark ? "#333" : "#E0E0E0"
+            }
+        ]}>
+            <View style={styles.header}>
+                <Text style={[styles.title, { color: isDark ? "#FFFFFF" : "#111111" }]}>
+                    {props.job.title}
+                </Text>
             </View>
-            <View style={[styles.view, {height: "50%"}]}>
-                <Text style={[styles.defaultText, styles.desc]}>{props.description.slice(0, 100) + (props.description.length > 100 ? "..." : "")} </Text>
+            
+            <View style={styles.descContainer}>
+                <Text style={[styles.desc, { color: isDark ? "#AAAAAA" : "#666666" }]}>
+                    {props.job.description.slice(0, 100) + (props.job.description.length > 100 ? "..." : "")}
+                </Text>
             </View>
-            <View style={[styles.view, {height: "15%", alignItems: "flex-end", justifyContent: "flex-end", flexDirection: "row"}]}>
-                <Pressable style={{height: "100%", aspectRatio: 1}}>
-                    <Image source={edit} style={{height: "100%", width: "100%"}}/>
+
+            <View style={styles.footer}>
+                <Pressable style={styles.actionBtn}>
+                    <Image source={edit} style={[styles.icon, { tintColor: isDark ? "#FFF" : "#000" }]} />
                 </Pressable>
-                <Pressable style={{height: "100%", aspectRatio: 1}}>
-                    <Image source={x} style={{height: "100%", width: "100%"}}/>
+                <Pressable style={styles.actionBtn}>
+                    <Image source={x} style={styles.icon} />
                 </Pressable>
             </View>
         </Animated.View>
-    )
-}
-
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
-
-
+    );
+};
 
 const styles = StyleSheet.create({
-    defaultText: {
-        fontFamily: "Satoshi-Variable",
-        fontSize: 17,
-        color: "#000000"
-    },
     container: {
-        height: windowHeight*0.20,
-        width: windowWidth*0.9,
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "#ffffff",
-        borderColor: "#000000",
-        borderStyle: "solid",
+        width: windowWidth * 0.9,
+        padding: 20,
+        marginVertical: 8,
+        borderRadius: 20,
         borderWidth: 1,
-        flexDirection: "column",
-        borderRadius: 7,
-        margin: 10,
-        padding: 10
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        elevation: 3,
     },
-    view: {
-        width: "100%"
+    header: {
+        marginBottom: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: "rgba(0,0,0,0.1)",
+        paddingBottom: 10,
     },
     title: {
-        fontSize: 30,
-        fontWeight: "bold",
-        color: "#000000",
-        textAlign: "left", 
-        width: "100%" ,
-        padding: 5,
-        borderBottomColor: "#000000",
-        borderBottomWidth: 1       
+        fontSize: 20,
+        fontWeight: "800",
+        fontFamily: "Satoshi-Variable",
+    },
+    descContainer: {
+        marginBottom: 15,
     },
     desc: {
         fontSize: 15,
-        fontWeight: "normal",
-        color: "#000000",
-        width: "100%",
-        padding: 5
+        lineHeight: 22,
+        fontFamily: "Satoshi-Variable",
+    },
+    footer: {
+        flexDirection: "row",
+        justifyContent: "flex-end",
+        gap: 15,
+    },
+    actionBtn: {
+        width: 36,
+        height: 36,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    icon: {
+        width: 20,
+        height: 20,
+        resizeMode: "contain",
     }
 });
 
-
-export default JobCard
+export default JobCard;
