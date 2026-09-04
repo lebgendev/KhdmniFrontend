@@ -80,7 +80,6 @@ const PostCard = (props) => {
                 borderColor: isDark ? "#2C2C2C" : "#E0E0E0"
             }
         ]}>
-            {/* Header / Author Row */}
             <View style={styles.headerRow}>
                 <Image source={{uri: img}} style={styles.pfp} />
                 <View style={styles.userInfo}>
@@ -92,15 +91,11 @@ const PostCard = (props) => {
                     </Text>
                 </View>
             </View>
-
-            {/* Title Section */}
             <View style={[styles.titleContainer, { borderBottomColor: isDark ? "#2C2C2C" : "#EEEEEE" }]}>
                 <Text style={[styles.defaultText, styles.title, { color: isDark ? "#FFFFFF" : "#111111" }]}>
                     {props.post.title}
                 </Text>
             </View>
-
-            {/* Description Section */}
             <View style={styles.descContainer}>
                 <Text style={[styles.defaultText, styles.desc, { color: isDark ? "#D0D0D0" : "#444444" }]}>
                     {props.post.description.slice(0, 100) + (props.post.description.length > 100 ? "..." : "")}
@@ -115,7 +110,7 @@ const styles = StyleSheet.create({
         fontFamily: "Satoshi-Variable",
     },
     container: {
-        width: windowWidth > 600 ? 580 : windowWidth - 16,
+        width: windowWidth * 0.9,
         borderRadius: 8,
         borderWidth: 1,
         flexDirection: "column",

@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { useRouter, Link } from "expo-router";
-import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground, Image, ScrollView } from "react-native"
+import { StyleSheet, View, Text, TextInput, Dimensions, Pressable, ImageBackground, Image, ScrollView, TouchableOpacity } from "react-native"
 import loginBG from '../../assets/bgs/authBG.png'
 import * as SecureStore from 'expo-secure-store';
 import Error from "../Error";
 import yesshow from '../../assets/icons/show.png';
 import noshow from '../../assets/icons/noshow.png';
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 import {BASE_URL} from "../../src/config/BASE_URL"
 
 const {height: windowHeight, width: windowWidth} = Dimensions.get("window");
 
 const Register = () => {
+    let [date, setDate] = useState(new Date());
     let [info, setInfo] = useState({
         email: "",
         password: "",
@@ -25,6 +27,18 @@ const Register = () => {
     let [loading, setLoading] = useState(false);
     let [show, setShow] = useState(false);
     let [index, setIndex] = useState(0);
+    const [showPicker, setShowPicker] = useState(false);
+
+    const setDateFull = (e, d) => {
+        setShowPicker(false);
+        setDate(d);
+        setInfo({
+            ...info,
+            birth_day: d.getDate(),
+            birth_month: d.getMonth(),
+            birth_year: d.getFullYear()
+        });
+    }
 
     const router = useRouter();
 
@@ -238,68 +252,78 @@ const Register = () => {
 
     return(
         <View style={styles.container}>
-            <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
-                <Error error={errorMessage}/>
-                
-                <View style={styles.logoContainer}>
-                    <View style={styles.logoBox}>
-                        <Text style={styles.defaultText}>Logo</Text>
-                    </View>
-                </View>
+        <ImageBackground source={loginBG} resizeMode="cover" style={styles.bg}>
+            <Error error={errorMessage}/>
 
-                <View style={styles.innerContainer}>
-                    <ScrollView 
-                        contentContainerStyle={{alignItems: "center", paddingBottom: 40}} 
-                        showsVerticalScrollIndicator={false}
+            <View style={styles.logoContainer}>
+                <View style={styles.logoBox}>
+                    <Text style={styles.defaultText}>Logo</Text>
+                </View>
+            </View>
+
+            <View style={styles.innerContainer}>
+                <Text style={[styles.defaultText, {fontSize: 32, marginBottom: 15}]}>
+                    Sign up
+                </Text>
+
+                <View style={styles.box}>
+                    <Text style={styles.defaultText}>Birth / Founding Date</Text>
+
+                    <TouchableOpacity
+                        onPress={() => setShowPicker(true)}
+                        style={[
+                            styles.input,
+                            {
+                                flexDirection: "row",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                padding: 10,
+                                margin: 5
+                            }
+                        ]}
                     >
-                        <Text style={[styles.defaultText, {fontSize: 32, marginBottom: 15}]}>
-                            Sign up
+                        <Text style={styles.defaultText}>
+                            {date.toLocaleDateString()}
                         </Text>
 
-                        <View style={[styles.box, {height: 'auto', marginBottom: 10}]}>
-                            <Text style={styles.defaultText}>Birth / Founding Date</Text>
-                            <View style={{flexDirection: "row", justifyContent: "space-between", marginTop: 5}}>
-                                <TextInput
-                                    style={[styles.defaultText, styles.dateInput, {width: '28%'}]}
-                                    placeholder="DD"
-                                    placeholderTextColor="#979797"
-                                    keyboardType="number-pad"
-                                    maxLength={2}
-                                    onChangeText={(value) => setInfo({...info, birth_day: Number(value)})}
-                                />
-                                <TextInput
-                                    style={[styles.defaultText, styles.dateInput, {width: '28%'}]}
-                                    placeholder="MM"
-                                    placeholderTextColor="#979797"
-                                    keyboardType="number-pad"
-                                    maxLength={2}
-                                    onChangeText={(value) => setInfo({...info, birth_month: Number(value)})}
-                                />
-                                <TextInput
-                                    style={[styles.defaultText, styles.dateInput, {width: '38%'}]}
-                                    placeholder="YYYY"
-                                    placeholderTextColor="#979797"
-                                    keyboardType="number-pad"
-                                    maxLength={4}
-                                    onChangeText={(value) => setInfo({...info, birth_year: Number(value)})}
-                                />
-                            </View>
-                        </View>
+                        <Text style={{fontSize: 20, margin: 5}}>📅</Text>
+                    </TouchableOpacity>
 
-                        <Pressable onPress={register} style={styles.loginButton} disabled={loading}>
-                            <Text style={styles.defaultText}>{loading ? "Loading..." : "Register"}</Text>
-                        </Pressable>
-
-                        <View style={{flexDirection: "row", marginTop: 10}}>
-                            <Text style={styles.defaultText}>Forgot Something?</Text>
-                            <Pressable style={{marginHorizontal: 5}} onPress={() => setIndex(prev => prev-1)}>
-                                <Text style={[styles.defaultText, {color: "#5b0097"}]}>Go Back</Text>
-                            </Pressable>
-                        </View>
-                    </ScrollView>
+                    {showPicker && (
+                        <DateTimePicker
+                            value={date}
+                            mode="date"
+                            display="default"
+                            onValueChange={setDateFull}
+                        />
+                    )}
                 </View>
-            </ImageBackground>
-        </View>
+
+                <Pressable
+                    onPress={register}
+                    style={styles.loginButton}
+                    disabled={loading}
+                >
+                    <Text style={styles.defaultText}>
+                        {loading ? "Loading..." : "Register"}
+                    </Text>
+                </Pressable>
+
+                <View style={{flexDirection: "row", marginTop: 10}}>
+                    <Text style={styles.defaultText}>Forgot Something?</Text>
+
+                    <Pressable
+                        style={{marginHorizontal: 5}}
+                        onPress={() => setIndex(prev => prev - 1)}
+                    >
+                        <Text style={[styles.defaultText, {color: "#5b0097"}]}>
+                            Go Back
+                        </Text>
+                    </Pressable>
+                </View>
+            </View>
+        </ImageBackground>
+    </View>
     )
 }
 
@@ -347,7 +371,7 @@ const styles = StyleSheet.create({
     },
     box: {
         margin: 5,
-        width: windowWidth*0.8,
+        width: windowWidth*0.75,
         marginBottom: 15
     },
     input: {
@@ -358,13 +382,22 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 20
     },
-    dateInput: {
-        padding: 10,
-        height: 50,
-        borderColor: "#000",
+    dateInput: { 
+        height: 48,
+        marginTop: 8,
         borderWidth: 1,
-        borderRadius: 20,
-        textAlign: "center"
+        borderColor: "#E0E0E0",
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        backgroundColor: "#FFFFFF"
+    }, 
+    dateText: { 
+        fontFamily: "Satoshi-Variable", 
+        fontSize: 14, 
+        color: "#333333"
     },
     roleBtn: {
         width: "30%",

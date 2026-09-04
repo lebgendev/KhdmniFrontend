@@ -1,6 +1,6 @@
 import { StyleSheet, View, Text, Dimensions, Image, ScrollView, Pressable } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, Link } from "expo-router";
 import { useState, useEffect, useMemo } from "react";
 import * as SecureStore from "expo-secure-store";
 import Animated, { useSharedValue, withTiming, useAnimatedStyle, runOnJS } from "react-native-reanimated";
@@ -9,6 +9,7 @@ import Error from "../Error";
 import Success from "../Success";
 import { BASE_URL } from "../../src/config/BASE_URL";
 import { useGlobalContext } from "../GlobalContext";
+import history from "../../assets/icons/history.png"
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -272,12 +273,21 @@ const Connect = () => {
                     <SafeAreaView style={[styles.container, { backgroundColor: isDark ? "#121212" : "#F4F2EE" }]}>
                         <Error error={errorMessage} />
                         <Success success={successMessage} />
-                        
-                        {/* Header Branding */}
+
                         <View style={styles.topHeader}>
                             <Text style={[styles.brandTitle, { color: isDark ? "#FFFFFF" : "#111111" }]}>Khdmni <Text style={{ color: "#0a66c2" }}>Connect</Text></Text>
                             <Text style={[styles.brandSubtitle, { color: isDark ? "#888888" : "#666666" }]}>Swipe right to pass, left to apply</Text>
                         </View>
+
+                        <View style={styles.hisView}>
+                            <Link href="./JobApplicationHistory" asChild>
+                                <Pressable style={styles.history}>
+                                    <Image resizeMode="contain" style={[styles.historyImg, { tintColor: isDark ? "#FFFFFF" : "#111111" }]} source={history}/>
+                                </Pressable>
+                            </Link>
+                        </View>
+
+                        
 
                         <GestureDetector gesture={combinedGesture}>
                             <View style={styles.detectorContainer}>
@@ -297,7 +307,6 @@ const Connect = () => {
                                     <View style={styles.cardWrapper}>
                                         <Animated.View style={[styles.modernCard, { backgroundColor: isDark ? "#1F1F1F" : "#FFFFFF", borderColor: isDark ? "#2C2C2C" : "#E0E0E0" }, animatedStyle]}>
                                             
-                                            {/* Card Header Profile Banner */}
                                             <View style={[styles.cardHeader, { borderBottomColor: isDark ? "#2C2C2C" : "#F0F0F0" }]}>
                                                 <Image style={styles.posterAvatar} source={{ uri: imageURL }} />
                                                 <View style={styles.posterInfo}>
@@ -310,14 +319,12 @@ const Connect = () => {
                                                 </View>
                                             </View>
 
-                                            {/* Description Container */}
                                             <ScrollView style={styles.scrollContainer} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                                                 <Text style={[styles.descriptionText, { color: isDark ? "#D1D1D1" : "#333333" }]}>
                                                     {currentJob.description}
                                                 </Text>
                                             </ScrollView>
 
-                                            {/* Modern Action Button Footer inside Card */}
                                             <View style={[styles.cardFooterActions, { borderTopColor: isDark ? "#2C2C2C" : "#F0F0F0" }]}>
                                                 <Pressable style={[styles.actionButton, styles.passButton, { borderColor: isDark ? "#444444" : "#CCCCCC" }]} onPress={triggerManualPass}>
                                                     <Text style={[styles.passButtonText, { color: isDark ? "#AAAAAA" : "#555555" }]}>Pass</Text>
@@ -487,6 +494,22 @@ const styles = StyleSheet.create({
         fontSize: 15,
         fontWeight: "600",
         fontFamily: "Satoshi-Variable",
+    },
+    hisView: {
+        height: "5%",
+        width: "100%",
+        justifyContent: "center",
+        alignItems: "center"
+    },
+    history: {
+        width: 40,
+        height: 40,
+        justifyContent: "center",
+        alignItems: "center"
+    },
+    historyImg: {
+        height: 24,
+        width: 24
     }
 });
 

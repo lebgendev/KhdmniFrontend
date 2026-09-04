@@ -16,7 +16,8 @@ const EditProfile = () => {
     const editItems = [
         { title: "Change Username", subtitle: "Update your unique handle", href: "./UsernameChange" },
         { title: "Edit Bio", subtitle: "Tell others a bit about yourself", href: "./BioChange" },
-        { title: "Change Profile Picture", subtitle: "Upload a new avatar image", href: "./PfpChange" }
+        { title: "Change Profile Picture", subtitle: "Upload a new avatar image", href: "./PfpChange" },
+        { title: "Change Resume", subtitle: "Upload a new resume file", href: "./ResumeChange"}
     ];
 
     return(

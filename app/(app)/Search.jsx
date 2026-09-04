@@ -132,9 +132,7 @@ const Search = () => {
                         contentContainerStyle={styles.list} 
                         data={posts} 
                         renderItem={({item, index}) => (
-                            <View style={[styles.cardContainer, { backgroundColor: isDark ? "#1F1F1F" : "#FFFFFF", borderColor: isDark ? "#2C2C2C" : "#E0E0E0" }]}>
-                                <PostCard post={item} index={index} />
-                            </View>
+                            <PostCard post={item} index={index} />
                         )} 
                         keyExtractor={(item, index) => index.toString()}
                         showsVerticalScrollIndicator={false}
@@ -223,18 +221,6 @@ const styles = StyleSheet.create({
         paddingTop: 8,
         paddingBottom: 20,
         alignItems: "center"
-    },
-    cardContainer: {
-        width: windowWidth > 600 ? 580 : windowWidth - 16,
-        borderRadius: 8,
-        marginBottom: 8,
-        borderWidth: 1,
-        overflow: "hidden",
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.08,
-        shadowRadius: 2,
-        elevation: 2,
     },
     centerState: {
         flex: 1,

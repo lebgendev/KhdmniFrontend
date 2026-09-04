@@ -47,8 +47,10 @@ const Account = () => {
                         const user = await res.json();
                         await SecureStore.setItemAsync("user_access_token", user.accessToken);
                         if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`)) {
+                            console.log("pfp png");
                             setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.png`});
                         } else if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpg`)) {
+                            console.log("pfp jpg");
                             setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpg`});
                         } else if (await checkPhotoExists(`https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpeg`)) {
                             setProfileInfo({...profileInfo, ...user.data, image: `https://yqaetskffslpwdpxotbf.supabase.co/storage/v1/object/public/pfps/uid=${user.data.uid}-profile-picture.jpeg`});
