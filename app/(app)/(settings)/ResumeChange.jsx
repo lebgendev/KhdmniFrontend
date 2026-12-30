@@ -8,7 +8,7 @@ import accept from "../../../assets/icons/accept.png"
 import Error from "../../Error"
 import Success from "../../Success"
 import { BASE_URL } from "../../../src/config/BASE_URL"
-import { pick, types } from "@react-native-documents/picker";
+import * as DocumentPicker from "expo-document-picker"
 import arrowLeft from "../../../assets/icons/arrowLeft.png"
 import { File } from "expo-file-system"
 import { useGlobalContext } from "../../GlobalContext" 
@@ -28,15 +28,18 @@ const ResumeChange = () => {
 
     const pickDocument = async () => {
         try {
-            const [file] = await pick({
-                type: [types.pdf],
+            const result = await DocumentPicker.getDocumentAsync({
+                type: 'application/pdf', 
+                copyToCacheDirectory: true,
+                multiple: false
             });
 
-            console.log(file);
-
-            setSelectedFile(file);
+            if (!result.canceled && result.assets.length > 0) {
+                setSelectedFile(result.assets[0]);
+            }
         } catch (error) {
             console.log(error);
+            setErrorMessage({message: "File Selection Failed"});
         }
     };
 
@@ -46,7 +49,7 @@ const ResumeChange = () => {
             if(!selectedFile) return;
             let formData = new FormData();
 
-            formData.append("resume", new File(selectedFile.uri));
+            formData.append("document", new File(selectedFile.uri));
 
             const userAccessToken = await SecureStore.getItemAsync("user_access_token");
             if(userAccessToken){
@@ -63,6 +66,7 @@ const ResumeChange = () => {
                     return;
                 } else {
                     setErrorMessage({message: response.statusText});
+                    return;
                 }
             } 
 
@@ -92,6 +96,7 @@ const ResumeChange = () => {
             
         } catch(e) {
             console.log(e);
+            setErrorMessage({message: e.message});
         } 
     }
 
